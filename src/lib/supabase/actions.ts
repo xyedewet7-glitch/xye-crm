@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import {
   loginSchema,
@@ -100,7 +101,15 @@ export async function forgotPassword(formData: FormData): Promise<ActionResult> 
   }
 
   const supabase = await createClient();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  // Build the reset link from the address the person is actually using
+  // (e.g. the live Vercel site), not a hard-coded localhost fallback.
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    requestHeaders.get("origin") ??
+    (host ? `${protocol}://${host}` : "http://localhost:3000");
 
   const { error } = await supabase.auth.resetPasswordForEmail(
     parsed.data.email,
