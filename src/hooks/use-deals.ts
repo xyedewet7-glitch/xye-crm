@@ -207,6 +207,8 @@ function cleanPayload(values: DealFormInput) {
     customer_id: values.customer_id,
     value: values.value,
     stage: values.stage,
+    monthly_value: values.monthly_value,
+    service: values.service || null,
   };
 }
 

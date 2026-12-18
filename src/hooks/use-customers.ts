@@ -139,6 +139,9 @@ function cleanPayload(values: CustomerFormInput) {
     email: values.email?.trim() || null,
     phone: values.phone?.trim() || null,
     status: values.status,
+    pipeline_stage: values.pipeline_stage,
+    service_interest: values.service_interest,
+    industry: values.industry?.trim().toLowerCase() || null,
   };
 }
 

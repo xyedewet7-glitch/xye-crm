@@ -11,6 +11,38 @@ export type DealStage =
   | "won"
   | "lost";
 
+import type { CallOutcome, PipelineStage, Service } from "@/lib/sales";
+
+export interface SalesPeriodRow {
+  period: string;
+  calls: number;
+  pickups: number;
+  qualified: number;
+  meetings: number;
+}
+
+export interface SalesDashboard {
+  calls_today: number;
+  calls_this_week: number;
+  pickups: number;
+  pickup_rate: number | null;
+  qualified_conversations: number;
+  meetings_booked: number;
+  meeting_conversion_rate: number | null;
+  calls_to_meetings_rate: number | null;
+  follow_ups_due: number;
+  follow_ups_overdue: number;
+  follow_ups_upcoming: number;
+  deals_won: number;
+  mrr: number;
+  won_revenue: number;
+  this_week: Omit<SalesPeriodRow, "period">;
+  weekly: SalesPeriodRow[];
+  monthly: SalesPeriodRow[];
+  top_objections: { objection: string; count: number }[];
+  industries: { industry: string; calls: number; meetings: number; meeting_rate: number }[];
+}
+
 export type CustomerStatus = "lead" | "active" | "inactive" | string;
 
 export interface Database {
@@ -53,6 +85,9 @@ export interface Database {
           company: string | null;
           status: CustomerStatus | null;
           created_at: string;
+          pipeline_stage: PipelineStage;
+          service_interest: Service[];
+          industry: string | null;
         };
         Insert: {
           id?: string;
@@ -63,6 +98,9 @@ export interface Database {
           company?: string | null;
           status?: CustomerStatus | null;
           created_at?: string;
+          pipeline_stage?: PipelineStage;
+          service_interest?: Service[];
+          industry?: string | null;
         };
         Update: {
           id?: string;
@@ -73,6 +111,9 @@ export interface Database {
           company?: string | null;
           status?: CustomerStatus | null;
           created_at?: string;
+          pipeline_stage?: PipelineStage;
+          service_interest?: Service[];
+          industry?: string | null;
         };
         Relationships: [];
       };
@@ -139,6 +180,8 @@ export interface Database {
           value: number;
           stage: DealStage;
           created_at: string;
+          monthly_value: number;
+          service: Service | null;
         };
         Insert: {
           id?: string;
@@ -148,6 +191,8 @@ export interface Database {
           value?: number;
           stage?: DealStage;
           created_at?: string;
+          monthly_value?: number;
+          service?: Service | null;
         };
         Update: {
           id?: string;
@@ -157,12 +202,53 @@ export interface Database {
           value?: number;
           stage?: DealStage;
           created_at?: string;
+          monthly_value?: number;
+          service?: Service | null;
+        };
+        Relationships: [];
+      };
+      calls: {
+        Row: {
+          id: string;
+          user_id: string;
+          customer_id: string;
+          called_at: string;
+          outcome: CallOutcome;
+          objection: string | null;
+          notes: string | null;
+          callback_at: string | null;
+          task_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          customer_id: string;
+          called_at?: string;
+          outcome: CallOutcome;
+          objection?: string | null;
+          notes?: string | null;
+          callback_at?: string | null;
+          task_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          called_at?: string;
+          outcome?: CallOutcome;
+          objection?: string | null;
+          notes?: string | null;
+          callback_at?: string | null;
         };
         Relationships: [];
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      sales_dashboard: {
+        Args: { tz?: string };
+        Returns: SalesDashboard;
+      };
+    };
   };
 }
 
@@ -171,3 +257,4 @@ export type Customer = Database["public"]["Tables"]["customers"]["Row"];
 export type Task = Database["public"]["Tables"]["tasks"]["Row"];
 export type Note = Database["public"]["Tables"]["notes"]["Row"];
 export type Deal = Database["public"]["Tables"]["deals"]["Row"];
+export type Call = Database["public"]["Tables"]["calls"]["Row"];

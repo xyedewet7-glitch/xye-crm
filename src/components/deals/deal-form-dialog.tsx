@@ -15,6 +15,7 @@ import {
 import { useCreateDeal, useUpdateDeal } from "@/hooks/use-deals";
 import { useCustomerOptions } from "@/hooks/use-customers";
 import type { Deal, DealStage } from "@/lib/types/database.types";
+import { SERVICES, SERVICE_LABEL } from "@/lib/sales";
 
 const STAGE_LABEL: Record<DealStage, string> = {
   lead: "Lead",
@@ -60,6 +61,8 @@ export function DealFormDialog({
       customer_id: defaultCustomerId ?? "",
       value: 0,
       stage: defaultStage,
+      monthly_value: 0,
+      service: "",
     },
   });
 
@@ -70,6 +73,8 @@ export function DealFormDialog({
       customer_id: deal?.customer_id ?? defaultCustomerId ?? "",
       value: deal?.value ?? 0,
       stage: deal?.stage ?? defaultStage,
+      monthly_value: deal?.monthly_value ?? 0,
+      service: deal?.service ?? "",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, deal]);
@@ -153,6 +158,37 @@ export function DealFormDialog({
               {DEAL_STAGES.map((stage) => (
                 <option key={stage} value={stage}>
                   {STAGE_LABEL[stage]}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormField
+            label="Monthly recurring (€/mo)"
+            htmlFor="monthly_value"
+            error={errors.monthly_value?.message}
+            hint="Counts towards MRR once won"
+          >
+            <Input
+              id="monthly_value"
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              placeholder="0"
+              error={!!errors.monthly_value}
+              {...register("monthly_value")}
+            />
+          </FormField>
+
+          <FormField label="Service" htmlFor="service" error={errors.service?.message}>
+            <Select id="service" {...register("service")}>
+              <option value="">Select a service</option>
+              {SERVICES.map((s) => (
+                <option key={s} value={s}>
+                  {SERVICE_LABEL[s]}
                 </option>
               ))}
             </Select>

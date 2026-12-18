@@ -17,6 +17,13 @@ import {
   useUpdateCustomer,
 } from "@/hooks/use-customers";
 import type { Customer } from "@/lib/types/database.types";
+import {
+  INDUSTRY_SUGGESTIONS,
+  PIPELINE_STAGES,
+  PIPELINE_STAGE_LABEL,
+  SERVICES,
+  SERVICE_LABEL,
+} from "@/lib/sales";
 
 const STATUS_LABEL: Record<string, string> = {
   lead: "Lead",
@@ -55,6 +62,9 @@ export function CustomerFormDialog({
       email: "",
       phone: "",
       status: "lead",
+      pipeline_stage: "new",
+      service_interest: [],
+      industry: "",
     },
   });
 
@@ -68,6 +78,9 @@ export function CustomerFormDialog({
       email: customer?.email ?? "",
       phone: customer?.phone ?? "",
       status: customer?.status ?? "lead",
+      pipeline_stage: customer?.pipeline_stage ?? "new",
+      service_interest: customer?.service_interest ?? [],
+      industry: customer?.industry ?? "",
     });
   }, [open, customer, reset]);
 
@@ -150,6 +163,59 @@ export function CustomerFormDialog({
             ))}
           </Select>
         </FormField>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormField
+            label="Pipeline stage"
+            htmlFor="pipeline_stage"
+            error={errors.pipeline_stage?.message}
+          >
+            <Select id="pipeline_stage" {...register("pipeline_stage")}>
+              {PIPELINE_STAGES.map((stage) => (
+                <option key={stage} value={stage}>
+                  {PIPELINE_STAGE_LABEL[stage]}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+
+          <FormField label="Industry" htmlFor="industry" error={errors.industry?.message}>
+            <Input
+              id="industry"
+              list="industry-options"
+              placeholder="roofing"
+              error={!!errors.industry}
+              {...register("industry")}
+            />
+            <datalist id="industry-options">
+              {INDUSTRY_SUGGESTIONS.map((i) => (
+                <option key={i} value={i} />
+              ))}
+            </datalist>
+          </FormField>
+        </div>
+
+        <fieldset>
+          <legend className="mb-1.5 block text-sm font-medium text-ink-700 dark:text-ink-200">
+            Interested in
+          </legend>
+          <div className="grid grid-cols-2 gap-2">
+            {SERVICES.map((service) => (
+              <label
+                key={service}
+                className="flex items-center gap-2 text-sm text-ink-600 dark:text-ink-300"
+              >
+                <input
+                  type="checkbox"
+                  value={service}
+                  className="h-4 w-4 rounded border-ink-300 accent-brand-500"
+                  {...register("service_interest")}
+                />
+                {SERVICE_LABEL[service]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>

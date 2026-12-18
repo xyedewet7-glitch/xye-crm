@@ -13,6 +13,8 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { CustomerStatusBadge } from "@/components/customers/customer-status-badge";
+import { CallButton } from "@/components/sales/call-button";
+import { stageLabel } from "@/lib/sales";
 import { cn, formatDate, getInitials } from "@/lib/utils";
 import type { Customer } from "@/lib/types/database.types";
 import type {
@@ -189,10 +191,19 @@ export function CustomersTable({
                   {customer.email || "—"}
                 </td>
                 <td className="px-5 py-3 text-sm text-ink-600 dark:text-ink-300">
-                  {customer.phone || "—"}
+                  <div className="flex items-center gap-1">
+                    <CallButton
+                      variant="icon"
+                      customerId={customer.id}
+                      customerName={customer.name}
+                      phone={customer.phone}
+                    />
+                    <span>{customer.phone || "—"}</span>
+                  </div>
                 </td>
                 <td className="px-5 py-3">
                   <CustomerStatusBadge status={customer.status} />
+                  <p className="mt-1 text-xs text-ink-400">{stageLabel(customer.pipeline_stage)}</p>
                 </td>
                 <td className="figures px-5 py-3 text-sm text-ink-500 dark:text-ink-400">
                   {formatDate(customer.created_at)}

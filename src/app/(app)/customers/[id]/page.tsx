@@ -8,6 +8,7 @@ import { CustomerInfoCard } from "@/components/customers/customer-info-card";
 import { CustomerDetailActions } from "@/components/customers/customer-detail-actions";
 import { CustomerNotesPanel } from "@/components/customers/customer-notes-panel";
 import { CustomerTasksPanel } from "@/components/customers/customer-tasks-panel";
+import { CustomerCallsPanel } from "@/components/sales/customer-calls-panel";
 import { CustomerDealsPanel } from "@/components/customers/customer-deals-panel";
 import { NoteScrollHandler } from "@/components/customers/note-scroll-handler";
 import { CustomerAIActions } from "@/components/ai/customer-ai-actions";
@@ -66,6 +67,7 @@ export default async function CustomerDetailPage({
           <CustomerInfoCard customer={customer} />
         </div>
         <div className="space-y-5 lg:col-span-2">
+          <CustomerCallsPanel customerId={customer.id} />
           <CustomerDealsPanel deals={deals} />
           <CustomerTasksPanel tasks={tasks} />
           <CustomerNotesPanel notes={notes} />

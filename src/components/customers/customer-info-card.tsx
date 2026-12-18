@@ -1,8 +1,10 @@
-import { Mail, Phone, Building2, Calendar } from "lucide-react";
+import { Mail, Phone, Building2, Calendar, Briefcase, Target } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { CustomerStatusBadge } from "@/components/customers/customer-status-badge";
 import { formatDate, getInitials } from "@/lib/utils";
 import type { Customer } from "@/lib/types/database.types";
+import { CallButton } from "@/components/sales/call-button";
+import { SERVICE_LABEL, stageLabel } from "@/lib/sales";
 
 export function CustomerInfoCard({ customer }: { customer: Customer }) {
   return (
@@ -21,6 +23,8 @@ export function CustomerInfoCard({ customer }: { customer: Customer }) {
             </div>
           </div>
         </div>
+
+        <CallButton customerId={customer.id} customerName={customer.name} phone={customer.phone} />
 
         <dl className="space-y-3 border-t border-ink-100 pt-4 dark:border-ink-800">
           <div className="flex items-center gap-3 text-sm">
@@ -54,6 +58,23 @@ export function CustomerInfoCard({ customer }: { customer: Customer }) {
               ) : (
                 "No phone on file"
               )}
+            </dd>
+          </div>
+          <div className="flex items-center gap-3 text-sm">
+            <Target className="h-4 w-4 shrink-0 text-ink-300" />
+            <dt className="sr-only">Pipeline stage</dt>
+            <dd className="text-ink-600 dark:text-ink-300">
+              {stageLabel(customer.pipeline_stage)}
+              {customer.industry && <span className="text-ink-400"> · {customer.industry}</span>}
+            </dd>
+          </div>
+          <div className="flex items-start gap-3 text-sm">
+            <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-ink-300" />
+            <dt className="sr-only">Interested in</dt>
+            <dd className="text-ink-600 dark:text-ink-300">
+              {customer.service_interest?.length
+                ? customer.service_interest.map((s) => SERVICE_LABEL[s] ?? s).join(", ")
+                : "No services selected"}
             </dd>
           </div>
           <div className="flex items-center gap-3 text-sm">
