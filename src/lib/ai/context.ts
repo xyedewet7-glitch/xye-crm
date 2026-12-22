@@ -68,6 +68,8 @@ function describeCustomer(c: Customer) {
     c.company ? `company: ${c.company}` : null,
     c.email ? `email: ${c.email}` : null,
     c.phone ? `phone: ${c.phone}` : null,
+    `stage: ${c.pipeline_stage}`,
+    c.call_reason ? `reason to call: ${c.call_reason}` : null,
     `status: ${c.status ?? "unknown"}`,
     `since: ${c.created_at.slice(0, 10)}`
   );

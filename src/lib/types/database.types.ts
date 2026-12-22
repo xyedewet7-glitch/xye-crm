@@ -88,6 +88,11 @@ export interface Database {
           pipeline_stage: PipelineStage;
           service_interest: Service[];
           industry: string | null;
+          source: string | null;
+          website: string | null;
+          location: string | null;
+          source_url: string | null;
+          call_reason: string | null;
         };
         Insert: {
           id?: string;
@@ -101,6 +106,11 @@ export interface Database {
           pipeline_stage?: PipelineStage;
           service_interest?: Service[];
           industry?: string | null;
+          source?: string | null;
+          website?: string | null;
+          location?: string | null;
+          source_url?: string | null;
+          call_reason?: string | null;
         };
         Update: {
           id?: string;
@@ -114,6 +124,11 @@ export interface Database {
           pipeline_stage?: PipelineStage;
           service_interest?: Service[];
           industry?: string | null;
+          source?: string | null;
+          website?: string | null;
+          location?: string | null;
+          source_url?: string | null;
+          call_reason?: string | null;
         };
         Relationships: [];
       };
@@ -126,6 +141,7 @@ export interface Database {
           title: string;
           due_date: string | null;
           completed: boolean;
+          kind: string | null;
         };
         Insert: {
           id?: string;
@@ -239,6 +255,22 @@ export interface Database {
           notes?: string | null;
           callback_at?: string | null;
         };
+        Relationships: [];
+      };
+      bookings: {
+        Row: {
+          id: string;
+          user_id: string;
+          customer_id: string;
+          task_id: string | null;
+          starts_at: string;
+          visitor_tz: string;
+          topic: string | null;
+          status: "booked" | "cancelled";
+          created_at: string;
+        };
+        Insert: never;
+        Update: { status?: "booked" | "cancelled" };
         Relationships: [];
       };
     };

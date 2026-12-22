@@ -11,6 +11,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Delete",
+  cancelLabel = "Cancel",
   loading = false,
 }: {
   open: boolean;
@@ -19,6 +20,7 @@ export function ConfirmDialog({
   title: string;
   description: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   loading?: boolean;
 }) {
   return (
@@ -33,7 +35,7 @@ export function ConfirmDialog({
         <p className="mt-1.5 text-sm text-ink-400">{description}</p>
         <div className="mt-6 flex w-full gap-3">
           <Button variant="outline" className="flex-1" onClick={onClose}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button
             variant="danger"

@@ -65,7 +65,16 @@ export const CALL_OUTCOME_LABEL: Record<CallOutcome, string> = {
   meeting_booked: "Meeting booked",
 };
 
-export const INDUSTRY_SUGGESTIONS = ["roofing", "construction", "renovation"];
+/** The same names the website forms use, so reports group them together. */
+export const INDUSTRY_SUGGESTIONS = [
+  "Roofing",
+  "General contractor",
+  "Remodeling or home improvement",
+  "Siding, windows or exteriors",
+  "Septic or excavation",
+  "Other construction or trade",
+  "Other business",
+];
 
 export const COMMON_OBJECTIONS = [
   "Too expensive",

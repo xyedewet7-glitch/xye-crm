@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { CancelBookingButton } from "@/components/sales/cancel-booking-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatDate, todayDateString } from "@/lib/utils";
 import {
@@ -35,11 +36,17 @@ function addDays(date: string, days: number) {
   return d.toISOString().slice(0, 10);
 }
 
+function callTime(iso: string, timeZone: string) {
+  return new Date(iso).toLocaleString("en-IE", {
+    weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone,
+  });
+}
+
 export default async function SalesPage() {
   const supabase = await createClient();
   const today = todayDateString();
 
-  const [dash, followUps, leads] = await Promise.all([
+  const [dash, followUps, leads, bookings] = await Promise.all([
     supabase.rpc("sales_dashboard", { tz: "Europe/Dublin" }),
     supabase
       .from("tasks")
@@ -50,13 +57,21 @@ export default async function SalesPage() {
       .order("due_date", { ascending: true })
       .limit(30),
     supabase.from("customers").select("pipeline_stage, service_interest"),
+    supabase
+      .from("bookings")
+      .select("id, starts_at, visitor_tz, topic, customer_id, task_id")
+      .eq("status", "booked")
+      .gte("starts_at", new Date(Date.now() - 60 * 60_000).toISOString())
+      .order("starts_at", { ascending: true })
+      .limit(20),
   ]);
 
   if (dash.error) throw dash.error;
   const s = dash.data;
 
   const taskRows = followUps.data ?? [];
-  const ids = [...new Set(taskRows.map((t) => t.customer_id).filter(Boolean))] as string[];
+  const booked = bookings.data ?? [];
+  const ids = [...new Set([...taskRows, ...booked].map((t) => t.customer_id).filter(Boolean))] as string[];
   const names = new Map<string, string>();
   if (ids.length) {
     const { data } = await supabase.from("customers").select("id, name").in("id", ids);
@@ -114,6 +129,33 @@ export default async function SalesPage() {
         />
         <StatCard label="MRR" value={formatCurrency(s.mrr)} icon={Repeat} tone="success" />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Booked calls ({booked.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {booked.length === 0 ? (
+            <p className="text-sm text-ink-400">No calls booked on the website yet.</p>
+          ) : (
+            <ul className="divide-y divide-ink-100 dark:divide-ink-800">
+              {booked.map((b) => (
+                <li key={b.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <Link href={`/customers/${b.customer_id}`} className="font-medium text-ink-900 hover:text-brand-600 dark:text-white">
+                      {names.get(b.customer_id) ?? "View lead"}
+                    </Link>
+                    <p className="text-xs text-ink-400">
+                      {callTime(b.starts_at, "Europe/Dublin")} your time, {callTime(b.starts_at, b.visitor_tz)} theirs
+                    </p>
+                  </div>
+                  <CancelBookingButton id={b.id} taskId={b.task_id} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <FollowUpList title={`Overdue follow-ups (${overdue.length})`} rows={overdue} names={names} tone="overdue" />

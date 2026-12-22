@@ -1,6 +1,7 @@
 import { StickyNote } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { CopyDraftButton } from "@/components/customers/copy-draft-button";
 import { MarkdownContent } from "@/components/notes/markdown-content";
 import { formatDateTime } from "@/lib/utils";
 import type { Note } from "@/lib/types/database.types";
@@ -30,9 +31,10 @@ export function CustomerNotesPanel({ notes }: { notes: Note[] }) {
                   text={note.content}
                   className="text-sm text-ink-700 dark:text-ink-200"
                 />
-                <p className="figures mt-1.5 text-xs text-ink-400">
-                  {formatDateTime(note.created_at)}
-                </p>
+                <div className="mt-1.5 flex items-center gap-3">
+                  <p className="figures text-xs text-ink-400">{formatDateTime(note.created_at)}</p>
+                  {note.content.startsWith("**Draft:") && <CopyDraftButton content={note.content} />}
+                </div>
               </li>
             ))}
           </ul>
