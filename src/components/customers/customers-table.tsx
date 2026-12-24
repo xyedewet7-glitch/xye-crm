@@ -197,6 +197,7 @@ export function CustomersTable({
                       customerId={customer.id}
                       customerName={customer.name}
                       phone={customer.phone}
+                      doNotCall={customer.pipeline_stage === "do_not_call"}
                     />
                     <span>{customer.phone || "—"}</span>
                   </div>

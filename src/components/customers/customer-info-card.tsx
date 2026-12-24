@@ -29,7 +29,7 @@ export function CustomerInfoCard({ customer }: { customer: Customer }) {
           </div>
         </div>
 
-        <CallButton customerId={customer.id} customerName={customer.name} phone={customer.phone} />
+        <CallButton customerId={customer.id} customerName={customer.name} phone={customer.phone} doNotCall={customer.pipeline_stage === "do_not_call"} />
 
         {customer.call_reason && (
           <div className="rounded-lg bg-brand-50 p-3 text-sm text-ink-700 dark:bg-brand-500/15 dark:text-ink-200">
@@ -73,7 +73,9 @@ export function CustomerInfoCard({ customer }: { customer: Customer }) {
             <Phone className="h-4 w-4 shrink-0 text-ink-300" />
             <dt className="sr-only">Phone</dt>
             <dd className="text-ink-600 dark:text-ink-300">
-              {customer.phone ? (
+              {customer.phone && customer.pipeline_stage === "do_not_call" ? (
+                customer.phone
+              ) : customer.phone ? (
                 <a href={`tel:${customer.phone}`} className="hover:text-brand-600">
                   {customer.phone}
                 </a>

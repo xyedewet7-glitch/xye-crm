@@ -13,14 +13,24 @@ interface CallButtonProps {
   phone: string | null;
   /** "icon" for table rows, "full" for the profile card. */
   variant?: "icon" | "full";
+  /** They asked not to be called, so there is nothing to dial. */
+  doNotCall?: boolean;
 }
 
 /**
  * Opens the native phone app via tel: and, at the same time, opens the
  * "Log call" dialog so it is waiting when you come back to the CRM.
  */
-export function CallButton({ customerId, customerName, phone, variant = "full" }: CallButtonProps) {
+export function CallButton({ customerId, customerName, phone, variant = "full", doNotCall = false }: CallButtonProps) {
   const [open, setOpen] = React.useState(false);
+
+  if (doNotCall) {
+    return variant === "full" ? (
+      <p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:bg-red-500/15 dark:text-red-300">
+        Do not call. They asked us not to ring again.
+      </p>
+    ) : null;
+  }
 
   return (
     <>

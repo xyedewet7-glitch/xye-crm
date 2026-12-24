@@ -32,7 +32,7 @@ export function CustomerCallsPanel({ customerId }: { customerId: string }) {
                       "rounded-full px-2 py-0.5 text-xs font-medium",
                       POSITIVE.has(call.outcome)
                         ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                        : call.outcome === "not_interested"
+                        : call.outcome === "not_interested" || call.outcome === "do_not_call"
                           ? "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300"
                           : "bg-ink-100 text-ink-600 dark:bg-white/10 dark:text-ink-200"
                     )}

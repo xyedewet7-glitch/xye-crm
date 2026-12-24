@@ -24,6 +24,6 @@ export function toCallInsert(customerId: string, v: CallFormInput) {
     called_at: new Date(v.called_at).toISOString(),
     objection: v.objection?.trim() || null,
     notes: v.notes?.trim() || null,
-    callback_at: v.callback_at ? new Date(v.callback_at).toISOString() : null,
+    callback_at: v.callback_at && v.outcome !== "do_not_call" ? new Date(v.callback_at).toISOString() : null,
   };
 }

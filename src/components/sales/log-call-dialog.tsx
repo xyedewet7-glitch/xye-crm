@@ -75,23 +75,33 @@ export function LogCallDialog({ open, onClose, customerId, customerName }: LogCa
           </FormField>
         )}
 
-        <FormField
-          label="Callback date (optional)"
-          htmlFor="callback_at"
-          hint={
-            outcome === "no_answer"
-              ? "Leave empty to retry in 2 working days, up to 4 tries"
-              : "Leave empty and the next reminder is set for you"
-          }
-          error={errors.callback_at?.message}
-        >
-          <Input id="callback_at" type="datetime-local" {...register("callback_at")} />
-        </FormField>
+        {outcome === "do_not_call" ? (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-300">
+            This takes them off every call list and closes their open tasks.
+          </p>
+        ) : (
+          <FormField
+            label="Callback date (optional)"
+            htmlFor="callback_at"
+            hint={
+              outcome === "no_answer"
+                ? "Leave empty to retry in 2 working days, up to 4 tries"
+                : "Leave empty and the next reminder is set for you"
+            }
+            error={errors.callback_at?.message}
+          >
+            <Input id="callback_at" type="datetime-local" {...register("callback_at")} />
+          </FormField>
+        )}
 
         <FormField
           label="Notes (optional)"
           htmlFor="notes"
-          hint="Write or dictate what was said. A follow-up email is drafted from this for you to check."
+          hint={
+            outcome === "do_not_call"
+              ? "Write or dictate what was said."
+              : "Write or dictate what was said. A follow-up email is drafted from this for you to check."
+          }
           error={errors.notes?.message}
         >
           <Textarea id="notes" rows={3} {...register("notes")} />

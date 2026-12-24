@@ -10,6 +10,7 @@ export const PIPELINE_STAGES = [
   "won",
   "lost",
   "follow_up",
+  "do_not_call",
 ] as const;
 export type PipelineStage = (typeof PIPELINE_STAGES)[number];
 
@@ -23,6 +24,7 @@ export const PIPELINE_STAGE_LABEL: Record<PipelineStage, string> = {
   won: "Won",
   lost: "Lost",
   follow_up: "Follow-up required",
+  do_not_call: "Do not call",
 };
 
 export const SERVICES = [
@@ -52,6 +54,7 @@ export const CALL_OUTCOMES = [
   "not_interested",
   "callback_requested",
   "meeting_booked",
+  "do_not_call",
 ] as const;
 export type CallOutcome = (typeof CALL_OUTCOMES)[number];
 
@@ -63,6 +66,7 @@ export const CALL_OUTCOME_LABEL: Record<CallOutcome, string> = {
   not_interested: "Not interested",
   callback_requested: "Callback requested",
   meeting_booked: "Meeting booked",
+  do_not_call: "Do not call",
 };
 
 /** The same names the website forms use, so reports group them together. */
