@@ -47,8 +47,8 @@ nav [aria-selected=true]{background:var(--bg);color:var(--ink)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding-inline:12px;font-size:15px}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .stage .view{display:grid;place-items:center;margin-block:14px}
-#cv{max-width:100%;max-height:min(58vh,640px);width:auto;height:auto;display:block;box-shadow:0 6px 24px #0003}
-#cv.drag{cursor:grab;touch-action:pan-y}
+#cv,#vc{max-width:100%;max-height:min(58vh,640px);width:auto;height:auto;display:block;box-shadow:0 6px 24px #0003}
+#cv.drag,#vc.drag{cursor:grab;touch-action:pan-y}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .panel{display:grid;gap:14px}.panel>div{display:grid;gap:12px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
@@ -68,12 +68,14 @@ nav [aria-selected=true]{background:var(--bg);color:var(--ink)}
 #cform .wide{grid-column:1/-1}
 .pad{padding-block:8px 48px}
 [hidden]{display:none!important}
-@media(max-width:860px){.edit{grid-template-columns:minmax(0,1fr)}.stage{position:static}.words{grid-template-columns:minmax(0,1fr);gap:16px}#pieces{display:flex;overflow-x:auto;padding:4px}#pieces button{flex:none;border-color:var(--line)}#cv{max-height:56vh}}
+@media(max-width:860px){.edit{grid-template-columns:minmax(0,1fr)}.stage{position:static}.words{grid-template-columns:minmax(0,1fr);gap:16px}#pieces{display:flex;overflow-x:auto;padding:4px}#pieces button{flex:none;border-color:var(--line)}#cv,#vc{max-height:56vh}}
 @media(max-width:480px){#cform{grid-template-columns:minmax(0,1fr)}.stage{padding:12px}}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:10px;font-variant-numeric:tabular-nums;font-size:15px}
+@media(max-width:480px){nav{gap:0}nav button{padding-inline:8px;flex:1 1 auto;font-size:15px}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Sora:wght@600;800&display=swap"><link rel="stylesheet" href="/tools/crm.css">
 <script src="/tools/shim.js"></script></head><body>
 <header class="band"><div class="top"><h1>Marketing desk</h1><label for="client">Working on<select id="client"></select></label></div>
-<nav role="tablist"><button role="tab" id="t-ads">Ready ads</button><button role="tab" id="t-pictures">Pictures</button><button role="tab" id="t-words">Words</button><button role="tab" id="t-clients">Clients</button></nav></header>
+<nav role="tablist"><button role="tab" id="t-ads">Ready ads</button><button role="tab" id="t-pictures">Pictures</button><button role="tab" id="t-video">Video</button><button role="tab" id="t-words">Words</button><button role="tab" id="t-clients">Clients</button></nav></header>
 <main class="band"><p id="msg" role="status"></p>
 <section id="ads" hidden class="pad">
 <div id="tradebar"><label for="trade">Type of business<select id="trade"></select></label><p class="hint" id="who"></p></div>
@@ -90,6 +92,20 @@ nav [aria-selected=true]{background:var(--bg);color:var(--ink)}
 <label for="font">Lettering<select id="font"><option value="Archivo">Strong</option><option value="Barlow Condensed">Tall and narrow</option><option value="Nunito">Friendly</option></select></label></div></div></div>
 <div class="pad"><h2>Saved pictures</h2><ul class="list" id="saved"></ul></div>
 </section>
+<section id="video" hidden class="pad">
+<div class="edit"><div class="stage"><div class="seg" id="vsizes"></div><div class="view"><canvas id="vc" tabindex="0" role="img" aria-label="Your video"></canvas></div>
+<div class="time"><button id="vplay" disabled>Play</button><input type="range" id="vpos" min="0" max="1" step="0.01" value="0" aria-label="Move through the video" disabled><span id="vtime"></span></div>
+<div class="row"><button class="go" id="vdl" disabled>Download video</button><button id="vstop" hidden>Cancel</button></div></div>
+<div class="panel"><div><label class="file go"><span id="vpick">Choose a clip</span><input type="file" id="vfile" accept="video/*,.mov,.mp4,.m4v,.webm" aria-label="Choose a clip"></label><p class="hint" id="vinfo"></p>
+<div id="vtrim" hidden><label for="va">Start <span id="val"></span><input type="range" id="va" min="0" step="0.1"></label><label for="vb">End <span id="vbl"></span><input type="range" id="vb" min="0" step="0.1"></label></div></div><hr>
+<div><label for="vlook">Style<select id="vlook"><option value="bands">Words above the clip</option><option value="full">Words on top of the clip</option></select></label>
+<label for="vhead">Headline<textarea id="vhead" rows="2"></textarea></label><label for="vsub">Smaller line<textarea id="vsub" rows="1"></textarea></label>
+<label for="vwhen">Show the words<select id="vwhen"><option value="all">The whole time</option><option value="start">First 4 seconds only</option></select></label></div><hr>
+<div><label for="vend">Last screen<select id="vend"><option value="3">Name and phone number, 3 seconds</option><option value="5">Name and phone number, 5 seconds</option><option value="0">None</option></select></label>
+<label for="vline">Words on the last screen<textarea id="vline" rows="1"></textarea></label>
+<label for="vsound">Sound<select id="vsound"><option value="1">Keep the clip’s sound</option><option value="">No sound</option></select></label></div><hr>
+<div><label for="vfit">Fit<select id="vfit"><option value="fill">Fill the space (cuts off the edges)</option><option value="whole">Show the whole clip</option></select></label><label for="vzoom">Zoom<input type="range" id="vzoom" min="1" max="3" step="0.01"></label>
+<div class="row"><button id="vreset">Back to template words</button></div></div></div></div></section>
 <section id="words" hidden><div class="words"><div id="pieces"></div><div>
 <h2 id="pname"></h2><p class="hint" id="pnote"></p>
 <div id="ai" hidden><label for="brief" style="margin-top:12px">Anything Claude should mention? (optional)<input id="brief" maxlength="400" placeholder="Busy season, wants bigger jobs"></label></div>
@@ -341,12 +357,13 @@ plain:{n:'Words only',ph:0,f:{head:['Headline',c=>`Need a ${c.trade||'hand'}${ne
 steps:{n:'Start to finish',ph:1,f:{head:['Headline',c=>'One company, start to finish'],p1:['First',c=>'We visit the site'],p2:['Second',c=>'You get a written quote'],p3:['Third',c=>'We do the work'],p4:['Fourth',c=>'We clean up after']}},
 call:{n:'Call now',ph:1,f:{head:['Headline',c=>'Got a problem? Talk to a person.'],big:['Big number',c=>c.phone||c.site||c.name],sub:['Smaller line',c=>cap(c.trade)+(c.town?', '+c.town:'')]}}};
 const fresh=client=>({client,tpl:'offer',size:'feed',f:{},ph:[{k:'',x:.5,y:.5,z:1},{k:'',x:.5,y:.5,z:1}],dark:.55,c1:'',c2:'',font:'',id:'',name:''});
+let V={client:'',size:'story',look:'bands',when:'all',end:'3',sound:'1',fit:'fill',x:.5,y:.5,z:1,f:{}};
 let S=fresh('example'),hist=[],fut=[],last=JSON.stringify(S),IMG={},slots=[],editC=null,piece='gads',tab='ads';
 const val=(k,s=S,c=cl())=>s.f[s.tpl]?.[k]??TPL[s.tpl].f[k][1](c);
 let lastKey='',lastAt=0;
 const commit=(key='')=>{const j=JSON.stringify(S);if(j===last)return;const now=Date.now();if(!key||key!==lastKey||now-lastAt>1200){hist.push(last);if(hist.length>80)hist.shift()}lastKey=key;lastAt=now;fut=[];last=j;keep();paint()};
 const step=(a,b)=>{if(!a.length)return;b.push(last);last=a.pop();S=JSON.parse(last);lastKey='';keep();drawAll()};
-const keep=()=>{$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;try{localStorage.setItem('desk',JSON.stringify({S,piece}))}catch{}};
+const keep=()=>{$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;try{localStorage.setItem('desk',JSON.stringify({S,piece,V}))}catch{}};
 
 /* ---------- drawing ---------- */
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -494,6 +511,93 @@ function drawAds(){const c=cl(),k=kind(c);drawFound(c,k);$('cards').replaceChild
 return mk('article',{},cv,mk('div',{},mk('h3',{},a.n+(a.own?' (our own idea)':a.fresh?' (newer idea)':'')),mk('p',{},a.why),...(a.warn?[mk('p',{},mk('b',{},a.warn))]:[]),mk('p',{className:'hint'},a.own?'Similar ads: ':'Based on ',...a.src.flatMap((s,i)=>[i?', ':'',mk('a',{href:L(s[2]),target:'_blank',rel:'noopener'},s[0]),` (since ${s[1]})`])),
 mk('p',{className:'fb'},t),mk('div',{className:'row'},mk('button',{className:'go',onclick(){S.tpl=a.tpl;S.f[a.tpl]={...f};S.id='';commit();drawControls();$('t-pictures').click();say('Add the client’s photo, check the words, then download.');scrollTo({top:0})}},'Edit picture'),mk('button',{onclick(e){copy(t,e.target)}},'Copy Facebook text'))))}))}
 
+/* ---------- video ---------- */
+/* Everything happens in the browser: the clip is never uploaded. vendor/ holds Mediabunny 1.66.8 (reads clips, writes MP4) and its AAC sound encoder. */
+const VS={story:['Story or reel',1080,1920],feed:['Feed 4:5',1080,1350],square:['Square',1080,1080],wide:['Wide 16:9',1920,1080]},FPS=30,MAXCLIP=90;
+const VF={head:c=>`Need a ${c.trade||'hand'}${near(c)}?`,sub:c=>`Talk to ${c.name}.`,line:c=>c.offer||'Get in touch for a quote.'};
+let vc=null,vpos=0,vplaying=false,vcard=0,vbox=null,vjob=null,vmade=null;
+const vel=mk('video',{playsInline:true,preload:'auto'});
+const vv=(k,s=V,c=cl())=>s.f[k]??VF[k](c),secs=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+const vlen=()=>vc?vc.b-vc.a:0,vtotal=()=>vlen()+ +V.end;
+const libs={},lib=n=>libs[n]??=new Promise((ok,no)=>document.head.append(mk('script',{src:`vendor/${n}.js`,onload:ok,onerror(){delete libs[n];no(Error('The video part of this page did not load. Check your connection and try again.'))}})));
+/* where a clip of w by h goes in the box */
+const vplace=(s,w,h,[x,y,bw,bh])=>{const r=(s.fit==='whole'?Math.min(bw/w,bh/h):Math.max(bw/w,bh/h))*s.z;return[x+(bw-w*r)*s.x,y+(bh-h*r)*s.y,w*r,h*r]};
+/* one frame. clip: {w,h,draw(x,y,w,h)} or null for the stand-in drawing. t: seconds into the ad. len: seconds before the last screen starts */
+function vframe(g,s,c,clip,t,len){art=TRADES.find(t=>t.k===kind(c))?.art||'house';const[,W,H]=VS[s.size],u=Math.sqrt(W*H)/1080,m=62*u,w=W-2*m,story=s.size==='story',wide=s.size==='wide',T=story?H*.14:m,B=story?H*.2:0,{c1,c2}=c,font=c.font||'Archivo',o1=on(c1),o2=on(c2),contact=c.phone||c.site||'',v=k=>vv(k,s,c);
+const R=(x,y,a,b,f)=>{g.fillStyle=f;g.fillRect(x,y,a,b)},X=(t,o)=>text(g,t,{font,...o});R(0,0,W,H,c2);
+if(t>=len&&len>0){const ch=wide?H*.2:200*u,cy=H*.52,lh=190*u;brand(g,c,m,cy-lh-60*u,w,lh,o2,font,'center');R(0,cy,W,ch,c1);X(contact||c.name,{x:m,y:cy,w,h:ch,size:ch*.62,fill:o1,al:'center',va:'m',max:1});X(v('line'),{x:m,y:cy+ch+44*u,w,h:H-B-cy-ch-44*u-m*.5,size:64*u,wt:600,lh:1.15,fill:o2,al:'center'});return}
+const bh=118*u,bt=H-B-bh,full=s.look==='full',head=v('head').trim(),sub=v('sub').trim();
+const top=full||!(head||sub)?0:T+(wide?H*.17:H*(story?.15:.21)),box=full?[0,0,W,H]:[0,top,W,(story?H:bt)-top];
+g.save();g.beginPath();g.rect(...box);g.clip();if(clip)clip.draw(...vplace(s,clip.w,clip.h,box));else scene(g,...box);g.restore();
+if(full){if(s.when==='all'||t<4){const hh=H*(wide?.34:.28),l=g.createLinearGradient(0,bt-hh*1.7,0,bt);l.addColorStop(0,'rgba(10,8,7,0)');l.addColorStop(1,'rgba(10,8,7,.85)');if(head||sub)R(0,bt-hh*1.7,W,H-bt+hh*1.7,l);const sh=sub?110*u:0;X(sub,{x:m,y:bt-m*.5-sh,w,h:sh,size:50*u,wt:600,lh:1.1,fill:'#fff',va:'b'});X(head,{x:m,y:bt-m*.6-sh-hh,w,h:hh,size:118*u,lh:1,fill:'#fff',va:'b'})}}
+else if(top){const y=story?T-m*.6:m*.45,h=top-y-m*.4,sh=sub?h*.27:0;X(head,{x:m,y,w,h:h-sh-(sub?10*u:0),size:112*u,lh:1,fill:o2,va:'m'});X(sub,{x:m,y:top-m*.4-sh,w,h:sh,size:50*u,wt:600,lh:1.1,fill:pop(c1,c2),va:'m'})}
+R(0,bt,W,bh,c1);brand(g,c,m,bt+bh*.14,contact?w*.47:w,bh*.72,o1,font);if(contact)X(contact,{x:m+w*.5,y:bt,w:w*.5,h:bh,size:46*u,fill:o1,al:'right',va:'m',max:1});return box}
+function vpaint(){if(tab!=='video')return;const cv=$('vc'),[,W,H]=VS[V.size];if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const g=cv.getContext('2d');
+vbox=vframe(g,V,cl(),vc&&vel.readyState>1?{w:vc.w,h:vc.h,draw:(...a)=>g.drawImage(vel,...a)}:null,vpos,vlen());cv.classList.toggle('drag',!!vc);
+$('vpos').max=vtotal()||1;$('vpos').value=vpos;$('vtime').textContent=vc?`${secs(vpos)} of ${secs(vtotal())}`:''}
+const vedit=()=>{keep();vpaint()};
+function drawVideo(){if(V.client!==S.client){V.client=S.client;V.f={}}const c=cl();
+for(const b of $('vsizes').children)b.setAttribute('aria-pressed',b.dataset.k===V.size);
+for(const k of['look','when','end','sound','fit'])$('v'+k).value=V[k];for(const k of['head','sub','line'])$('v'+k).value=vv(k,V,c);$('vzoom').value=V.z;
+$('vwhen').parentNode.hidden=V.look!=='full';$('vline').parentNode.hidden=!+V.end;$('vpick').textContent=vc?'Change clip':'Choose a clip';
+$('vplay').disabled=$('vpos').disabled=!vc;$('vdl').disabled=!vc||!!vjob;$('vtrim').hidden=!vc;
+$('vinfo').textContent=vc?`${vc.name}, ${secs(vc.dur)} long${vc.audio?'':', no sound'}. It stays on this device and is not saved here, so download the video before you leave.`:'Use your own clip or the client’s, MP4 or MOV. The drawing is a stand-in until you add one.';
+if(vc){for(const k of['a','b']){$('v'+k).max=vc.dur;$('v'+k).value=vc[k];$('v'+k+'l').textContent=secs(vc[k])}}vpaint();if(c.logo&&!IMG[c.logo])pull(c.logo).then(vpaint)}
+for(const[k,d]of Object.entries(VS))$('vsizes').append(mk('button',{'data-k':k,onclick(){V.size=k;keep();drawVideo()}},d[0]));
+for(const k of['look','when','end','sound','fit'])$('v'+k).onchange=e=>{V[k]=e.target.value;vel.muted=!V.sound;if(k==='end')vseek(Math.min(vpos,vtotal()));keep();drawVideo()};
+for(const k of['head','sub','line'])$('v'+k).oninput=e=>{V.f[k]=e.target.value;if(vc)vseek(k==='line'?vlen()+.1:Math.min(vpos,Math.max(0,vlen()-.1)));vedit()};
+$('vzoom').oninput=e=>{V.z=+e.target.value;vedit()};$('vreset').onclick=()=>{V.f={};keep();drawVideo()};
+/* playing */
+const vpause=()=>{vplaying=false;vel.pause();$('vplay').textContent='Play'};
+function vseek(t){vpos=t;if(!vc)return;const at=vc.a+Math.min(t,Math.max(0,vlen()-.05));if(Math.abs(vel.currentTime-at)>.01)vel.currentTime=at;vpaint()}
+vel.addEventListener('seeked',vpaint);vel.addEventListener('loadeddata',vpaint);
+function vtick(){if(!vplaying||!vc)return;if(vcard){vpos=vlen()+(performance.now()-vcard)/1000;if(vpos>=vtotal()){vpause();return vseek(0)}}
+else{vpos=Math.max(0,vel.currentTime-vc.a);if(vpos>=vlen()-.02||vel.ended){vel.pause();vpos=vlen();vcard=performance.now()}}vpaint();requestAnimationFrame(vtick)}
+$('vplay').onclick=async()=>{if(vplaying)return vpause();if(vpos>=vtotal()-.05||Math.abs(vpos-vlen())<.11)vseek(0);vel.muted=!V.sound;vplaying=true;$('vplay').textContent='Pause';vcard=vpos>=vlen()?performance.now()-(vpos-vlen())*1000:0;
+if(!vcard)try{await vel.play()}catch{if(vplaying){vpause();say('The clip would not play. Press Play again.',1)}return}vtick()};
+$('vpos').oninput=e=>{vpause();vseek(+e.target.value)};
+$('va').oninput=e=>{vpause();vc.a=Math.min(+e.target.value,vc.dur-.5);vc.b=Math.min(vc.dur,Math.max(vc.b,vc.a+.5),vc.a+MAXCLIP);vseek(0);drawVideo()};
+$('vb').oninput=e=>{vpause();vc.b=Math.max(+e.target.value,Math.min(.5,vc.dur));vc.a=Math.max(0,Math.min(vc.a,vc.b-.5),vc.b-MAXCLIP);vseek(Math.max(0,vlen()-.05));drawVideo()};
+/* moving the clip in its box */
+const vmove=(dx,dy)=>{if(!vc||!vbox)return;const p=vplace(V,vc.w,vc.h,vbox),q=v=>Math.min(1,Math.max(0,v)),a=vbox[2]-p[2],b=vbox[3]-p[3];if(Math.abs(a)>1)V.x=q(V.x+dx/a);if(Math.abs(b)>1)V.y=q(V.y+dy/b);vedit()};
+{let d=null;const cv=$('vc'),at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{if(vc){d=at(e);cv.setPointerCapture(e.pointerId)}};cv.onpointermove=e=>{if(!d)return;const n=at(e);vmove(n[0]-d[0],n[1]-d[1]);d=n};cv.onpointerup=cv.onpointercancel=()=>d=null;
+cv.onkeydown=e=>{const k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(k&&vc){e.preventDefault();vmove(...k)}}}
+/* opening a clip */
+const CANT='This clip can’t be opened in this browser. Try Chrome or Edge on a computer. On an iPhone, Settings, Camera, Formats, Most Compatible makes new clips that work.';
+$('vfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(vjob)return say('Wait for the video to finish, or cancel it, before changing the clip.',1);vpause();say('Opening the clip.');let inp;
+try{if(!window.VideoDecoder||!window.VideoEncoder)throw Error('This browser can’t make videos. Use an up to date Chrome, Edge or Safari.');await lib('mediabunny');const M=window.Mediabunny;let v,a,dur;
+try{inp=new M.Input({source:new M.BlobSource(f),formats:M.ALL_FORMATS});v=await inp.getPrimaryVideoTrack();dur=v&&await v.computeDuration()}catch{}
+if(!v||!(dur>0)||!await v.canDecode())throw Error(CANT);a=await inp.getPrimaryAudioTrack();
+const url=URL.createObjectURL(f);await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error(CANT)),20000);vel.onloadeddata=()=>{clearTimeout(t);ok()};vel.onerror=()=>{clearTimeout(t);no(Error(CANT))};vel.src=url;vel.load()}).catch(x=>{vel.removeAttribute('src');URL.revokeObjectURL(url);if(vc)vel.src=vc.url;throw x});
+if(vc){URL.revokeObjectURL(vc.url);vc.inp.dispose()}vc={inp,v,audio:a,url,name:f.name,id:uid(),w:await v.getDisplayWidth(),h:await v.getDisplayHeight(),dur,a:0,b:Math.min(dur,30)};vmade=null;Object.assign(V,{x:.5,y:.5,z:1});vseek(0);keep();
+say(dur>30?'Clip ready. The first 30 seconds are chosen. Move Start and End to change that.':'Clip ready.')}catch(x){if(vc?.inp!==inp)inp?.dispose();say(x.message||CANT,1)}drawVideo()};
+/* making the file */
+async function vsound(p,total,M){if(!V.sound||!p.audio)return null;const from=p.a,to=p.b;let all=null,rate=0;
+for await(const{buffer:b,timestamp:t}of new M.AudioBufferSink(p.audio).buffers(from,to)){if(!all){rate=b.sampleRate;all=new AudioBuffer({length:Math.ceil((to-from)*rate),numberOfChannels:b.numberOfChannels,sampleRate:rate})}
+const at=Math.round((t-from)*rate),skip=Math.max(0,-at);if(skip<b.length&&at<all.length)for(let i=0;i<Math.min(all.numberOfChannels,b.numberOfChannels);i++)all.copyToChannel(b.getChannelData(i).subarray(skip),i,Math.max(0,at))}
+if(!all)return null;const o=new OfflineAudioContext(2,Math.ceil(total*48000),48000),n=o.createBufferSource(),k=o.createGain(),L=to-from;n.buffer=all;k.gain.setValueAtTime(1,Math.max(0,L-.3));k.gain.linearRampToValueAtTime(0,L);n.connect(k).connect(o.destination);n.start();return o.startRendering()}
+async function vmake(job,step){const M=window.Mediabunny,s=JSON.parse(JSON.stringify(V)),c={...cl()},p={...vc},L=p.b-p.a,total=L+ +s.end,[,W,H]=VS[s.size],halt=()=>{if(job.stop)throw Error('stopped')};
+if(!await M.canEncodeVideo('avc',{width:W,height:H}))throw Error('This browser can’t save MP4 videos. Use an up to date Chrome, Edge or Safari.');
+let snd=null,lost=false;try{snd=await vsound(p,total,M);lost=!snd&&!!s.sound&&!!p.audio}catch{lost=true}halt();
+if(snd&&!await M.canEncodeAudio('aac',{numberOfChannels:2,sampleRate:48000})){await lib('mediabunny-aac-encoder');if(!libs.reg){window.MediabunnyAacEncoder.registerAacEncoder();libs.reg=1}}
+const cv=mk('canvas',{width:W,height:H}),g=cv.getContext('2d'),out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()}),src=new M.CanvasSource(cv,{codec:'avc',bitrate:8e6,keyFrameInterval:2});
+out.addVideoTrack(src,{frameRate:FPS});let as;if(snd){as=new M.AudioBufferSource({codec:'aac',bitrate:128e3});out.addAudioTrack(as)}
+try{await out.start();const n=Math.max(1,Math.round(L*FPS)),all=n+ +s.end*FPS;
+const pics=async()=>{let i=0,old=null;const first=await p.v.getFirstTimestamp(),times=function*(){for(let j=0;j<n;j++)yield Math.max(first,p.a+j/FPS)};
+try{for await(const q of new M.VideoSampleSink(p.v).samplesAtTimestamps(times())){halt();if(q){old?.close();old=q}
+vframe(g,s,c,old&&{w:p.w,h:p.h,draw:(...a)=>old.draw(g,...a)},i/FPS,L);await src.add(i/FPS,1/FPS);i++;step(i/all)}}finally{old?.close()}
+for(;i<all;i++){halt();vframe(g,s,c,null,L+1,L);await src.add(i/FPS,1/FPS);step(i/all)}src.close()};
+await Promise.all([pics(),as&&as.add(snd).then(()=>as.close())]);await out.finalize()}catch(x){try{await out.cancel()}catch{}throw x}
+return{blob:new Blob([out.target.buffer],{type:'video/mp4'}),lost}}
+$('vstop').onclick=()=>{if(vjob)vjob.stop=true};
+$('vdl').onclick=async()=>{if(!vc||vjob)return;if(['head','sub','line'].some(k=>/0,000|[£$€]0/.test(vv(k))))return say('Put in the client’s real price first.',1);vpause();const b=$('vdl'),c=cl(),name=`${slug(c.name)}-video-${V.size}.mp4`,key=JSON.stringify([V,c,vc.id,vc.a,vc.b]),job=vjob={stop:false};
+b.disabled=true;$('vstop').hidden=false;$('vfile').disabled=true;try{await fonts();if(c.logo)await pull(c.logo);if(vmade?.key!==key){say('Making the video. Keep this page open.');vmade={key,...await vmake(job,f=>{b.textContent=`Making it, ${Math.floor(f*100)}%`})}}
+b.textContent='Saving';$('vstop').hidden=true;if(!dl)throw Error('Downloads are not available in this view.');
+try{await dl.save({filename:name,data:vmade.blob});say('Video downloaded.'+(vmade.lost?' The clip’s sound could not be read, so it has no sound.':''),vmade.lost)}catch(x){throw Error(x?.code==='declined'?'Download cancelled. Press Download video to get it again.':x?.code==='host_unavailable'?'This app can’t save files. Open the page in a browser to download.':'The download did not go through. Press Download video to try again.')}}
+catch(x){say(job.stop?'Cancelled.':/[’.]/.test(x?.message||'')&&x.constructor===Error?x.message:'The video could not be made. Try a shorter part of the clip.',!job.stop);if(!job.stop)console.warn(x)}
+finally{vjob=null;b.textContent='Download video';$('vstop').hidden=true;$('vfile').disabled=false;drawVideo()}};
+
 /* ---------- words ---------- */
 const call=c=>c.phone?`Call ${c.phone}`:c.site?`Visit ${c.site}`:'Get in touch';
 const sig=c=>[c.name,c.phone,c.site].filter(Boolean).join('\n');
@@ -547,15 +651,15 @@ function pick(id){flush();if(id!==S.client){const o=S;S={...fresh(id),tpl:o.tpl,
 $('client').onchange=e=>{pick(e.target.value);if(tab==='clients')drawForm(cl());say('Now working on '+cl().name+'.')};
 
 /* ---------- start ---------- */
-const TABS=['ads','pictures','words','clients'];
-const show=t=>{tab=TABS.includes(t)?t:'ads';for(const n of TABS){$(n).hidden=n!==tab;$('t-'+n).setAttribute('aria-selected',n===tab)}if(tab==='ads')drawAds();if(tab==='words')drawWords();if(tab==='clients')drawForm(cl())};
+const TABS=['ads','pictures','video','words','clients'];
+const show=t=>{tab=TABS.includes(t)?t:'ads';for(const n of TABS){$(n).hidden=n!==tab;$('t-'+n).setAttribute('aria-selected',n===tab)}if(tab==='ads')drawAds();if(tab==='words')drawWords();if(tab==='clients')drawForm(cl());if(tab==='video')drawVideo();else vpause()};
 for(const n of TABS)$('t-'+n).onclick=()=>{say('');show(n);try{history.replaceState(null,'','#'+n)}catch{}};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 const fonts=()=>Promise.all(['Archivo','Barlow Condensed','Nunito'].flatMap(f=>[500,600,800].map(w=>document.fonts.load(`${w} 40px "${f}"`).catch(()=>{}))));
-async function drawAll(){drawPicker();$('ideas').replaceChildren();drawControls();listSaved();if(tab==='words')drawWords();if(tab==='ads')drawAds();const c=cl();if(c.logo&&!IMG[c.logo])pull(c.logo).then(()=>{paint();if(tab==='ads')drawAds()});paint();keep()}
+async function drawAll(){drawPicker();if(tab==='video')drawVideo();$('ideas').replaceChildren();drawControls();listSaved();if(tab==='words')drawWords();if(tab==='ads')drawAds();const c=cl();if(c.logo&&!IMG[c.logo])pull(c.logo).then(()=>{paint();vpaint();if(tab==='ads')drawAds()});paint();keep()}
 const good=s=>s&&TPL[s.tpl]&&SIZES[s.size]&&Array.isArray(s.ph);
-function begin(d){try{d=d?.S?d:JSON.parse(localStorage.getItem('desk')||'null')}catch{d=null}if(good(d?.S)){S={...fresh('example'),...d.S};if(W[d.piece])piece=d.piece;for(const p of S.ph)if(p.k.startsWith('local-'))p.k=''}last=JSON.stringify(S);show(d?.tab||location.hash.slice(1));drawAll();fonts().then(()=>{paint();if(tab==='ads')drawAds()})}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,piece,tab}));
+function begin(d){try{d=d?.S?d:JSON.parse(localStorage.getItem('desk')||'null')}catch{d=null}if(good(d?.S)){S={...fresh('example'),...d.S};if(W[d.piece])piece=d.piece;if(d.V&&VS[d.V.size]&&d.V.f)V={...V,...d.V};for(const p of S.ph)if(p.k.startsWith('local-'))p.k=''}last=JSON.stringify(S);show(d?.tab||location.hash.slice(1));drawAll();fonts().then(()=>{paint();vpaint();if(tab==='ads')drawAds()})}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,piece,tab,V}));
 if(hot?.ready)hot.ready(begin);else begin(hot?.data);
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 use('downloads').then(v=>dl=v);use('assets').then(v=>assets=v);use('sample').then(v=>{ai=v;drawControls();if(tab==='words')$('write').hidden=$('ai').hidden=!v});
