@@ -1,0 +1,10 @@
+/* Makes the tool pages match the CRM: its blue, its fonts, and no second loud header. */
+:root{--bg:light-dark(#fff,#11151f);--ink:light-dark(#12131a,#f4f4f6);--dim:light-dark(#4a4b5c,#b3b5c4);--line:light-dark(#d5d8e2,#363b4b);--hot:#2a4fa8;--gold:#5a82c9;--soft:light-dark(#f3f5fa,#1a1f2c)}
+body{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.01em}
+h1{font-size:26px}
+header{background:var(--soft);color:var(--ink);border-bottom:1px solid var(--line)}
+form input,form select,header select{border:1px solid var(--dim);background:var(--bg);color:var(--ink);color-scheme:inherit}
+input[type=radio],input[type=checkbox]{accent-color:var(--hot)}
+header :focus-visible{outline-color:var(--gold)}
+form button,.go,.act .next,#pieces [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}

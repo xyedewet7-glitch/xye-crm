@@ -32,7 +32,7 @@ export function Topbar({
       </span>
 
       {/* Pill tabs */}
-      <nav className="hidden flex-1 items-center justify-center gap-1 overflow-x-auto md:flex">
+      <nav className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-thin md:flex [&>:first-child]:ml-auto [&>:last-child]:mr-auto">
         {NAV_ITEMS.map((item) => {
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
