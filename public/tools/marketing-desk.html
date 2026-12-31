@@ -536,7 +536,7 @@ function vpaint(){if(tab!=='video')return;const cv=$('vc'),[,W,H]=VS[V.size];if(
 vbox=vframe(g,V,cl(),vc&&vel.readyState>1?{w:vc.w,h:vc.h,draw:(...a)=>g.drawImage(vel,...a)}:null,vpos,vlen());cv.classList.toggle('drag',!!vc);
 $('vpos').max=vtotal()||1;$('vpos').value=vpos;$('vtime').textContent=vc?`${secs(vpos)} of ${secs(vtotal())}`:''}
 const vedit=()=>{keep();vpaint()};
-function drawVideo(){lib('mediabunny').catch(()=>{});if(V.client!==S.client){V.client=S.client;V.f={}}const c=cl();
+function drawVideo(){lib('mediabunny').catch(x=>say(x.message,1));if(V.client!==S.client){V.client=S.client;V.f={}}const c=cl();
 for(const b of $('vsizes').children)b.setAttribute('aria-pressed',b.dataset.k===V.size);
 for(const k of['look','when','end','sound','fit'])$('v'+k).value=V[k];for(const k of['head','sub','line'])$('v'+k).value=vv(k,V,c);$('vzoom').value=V.z;
 $('vwhen').parentNode.hidden=V.look!=='full';$('vline').parentNode.hidden=!+V.end;$('vpick').textContent=vc?'Change clip':'Choose a clip';
