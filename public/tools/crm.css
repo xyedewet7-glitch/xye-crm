@@ -7,4 +7,6 @@ header{background:var(--soft);color:var(--ink);border-bottom:1px solid var(--lin
 form input,form select,header select{border:1px solid var(--dim);background:var(--bg);color:var(--ink);color-scheme:inherit}
 input[type=radio],input[type=checkbox]{accent-color:var(--hot)}
 header :focus-visible{outline-color:var(--gold)}
-form button,.go,.act .next,#pieces [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+form button,.go,#pieces [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.act .plan,.row .hot,.row a.b.hot,.nums div:last-child,nav button[aria-current]{background:var(--hot);border-color:var(--hot);color:#fff}
+.chip.now{color:#fff}
