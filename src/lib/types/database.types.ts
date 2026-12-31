@@ -43,6 +43,9 @@ export interface SalesDashboard {
   industries: { industry: string; calls: number; meetings: number; meeting_rate: number }[];
 }
 
+/** new: nobody has checked it yet. real: counts towards the client's goal. */
+export type ClientLeadStatus = "new" | "real" | "not_real";
+
 export type CustomerStatus = "lead" | "active" | "inactive" | string;
 
 export interface Database {
@@ -273,6 +276,69 @@ export interface Database {
         Update: { status?: "booked" | "cancelled" };
         Relationships: [];
       };
+      client_pages: {
+        Row: {
+          id: string;
+          user_id: string;
+          customer_id: string | null;
+          slug: string;
+          business_name: string;
+          headline: string;
+          intro: string | null;
+          phone: string | null;
+          area: string | null;
+          needs: string[];
+          alert_email: string | null;
+          goal: number;
+          active: boolean;
+          report_token: string;
+          created_at: string;
+        };
+        Insert: {
+          customer_id?: string | null;
+          slug: string;
+          business_name: string;
+          headline: string;
+          intro?: string | null;
+          phone?: string | null;
+          area?: string | null;
+          needs: string[];
+          alert_email?: string | null;
+          goal?: number;
+          active?: boolean;
+        };
+        Update: Partial<Database["public"]["Tables"]["client_pages"]["Insert"]>;
+        Relationships: [];
+      };
+      client_leads: {
+        Row: {
+          id: string;
+          user_id: string;
+          page_id: string;
+          name: string;
+          phone: string;
+          email: string | null;
+          town: string | null;
+          need: string | null;
+          message: string | null;
+          source: string;
+          status: ClientLeadStatus;
+          created_at: string;
+        };
+        Insert: {
+          page_id: string;
+          name: string;
+          phone: string;
+          email?: string | null;
+          town?: string | null;
+          need?: string | null;
+          message?: string | null;
+          source?: string;
+          status?: ClientLeadStatus;
+        };
+        Update: { status?: ClientLeadStatus };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -290,3 +356,5 @@ export type Task = Database["public"]["Tables"]["tasks"]["Row"];
 export type Note = Database["public"]["Tables"]["notes"]["Row"];
 export type Deal = Database["public"]["Tables"]["deals"]["Row"];
 export type Call = Database["public"]["Tables"]["calls"]["Row"];
+export type ClientPage = Database["public"]["Tables"]["client_pages"]["Row"];
+export type ClientLead = Database["public"]["Tables"]["client_leads"]["Row"];
