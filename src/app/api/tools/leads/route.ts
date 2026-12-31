@@ -1,8 +1,8 @@
 import { fail, requireTeam } from "@/lib/tools/server";
 
-const ACTIONS = { marks: "lead_finder_marks", add: "lead_finder_add", callNext: "lead_finder_call_next" } as const;
+const ACTIONS = { marks: "lead_finder_marks", results: "lead_finder_results", add: "lead_finder_add", callNext: "lead_finder_call_next" } as const;
 
-/** The lead finder's three ways into the CRM. The rules live in the database functions. */
+/** The lead finder's ways into the CRM. The rules live in the database functions. */
 export async function POST(request: Request) {
   const { supabase, response } = await requireTeam();
   if (response) return response;
