@@ -547,6 +547,14 @@ async function drawResults(){
 $("scope").addEventListener("change",paintResults);
 $("going").addEventListener("click",e=>{const b=e.target.closest("button");if(b){$("set").value="going";tpId=b.dataset.id;show("touch")}});
 
+// Steps ticked in the CRM come back here, so an older copy on this page never overwrites them. The later change wins.
+async function pullPlans(){try{let n=0;
+ for(const{id,data}of await sql(`select doc_id id,data from public.tool_docs where tool='lead-finder' and collection='plans'`)){
+  if(!data?.lead?.id||plans.get(id)?.at>=data.at)continue;
+  plans.set(id,data);n++;try{await db.doc("plans/"+id).set(data)}catch{}}
+ if(!n)return;
+ if(view==="touch"&&!$("tp").contains(document.activeElement))drawTouch();if(view==="res")paintResults()}catch{}}
+
 drawPast();
 async function load(){
  const[a,b,c,e,g]=await Promise.all([db.collection("searches").get(),db.collection("skipped").get(),db.collection("checks").get(),db.collection("plans").get(),db.collection("settings").get()].map((p,i)=>i>2?p.catch(()=>({docs:[]})):p));
@@ -567,6 +575,7 @@ async function load(){
    try{await load();if(past[0]&&(!cur||past[0].at>cur.at)){open(past[0]);scrollTo({top:0})}else if(cur)draw()}catch{}})}
  try{db=await claude.use("db");if(db)await load()}catch{bad=true}
  clearTimeout(t);
+ if(!CRM&&db){pullPlans();document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullPlans()})}
  if(!CRM&&db)(async()=>{try{ // copy over any search the CRM does not have yet
   const have=new Map((await sql(`select doc_id i,data->>'at' a from public.tool_docs where tool='lead-finder' and collection='searches'`)).map(r=>[r.i,+r.a]));
   for(const{key,...d}of past)if(!(have.get(key)>=d.at))await keep("searches",key,d)}catch{}})();
